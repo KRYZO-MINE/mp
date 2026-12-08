@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MP · Visits</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      background: #0A0A0B; color: #F4F1EA;
+      font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    h1 { font-size: 18px; margin: 0 0 16px; letter-spacing: -.02em; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    input {
+      flex: 1 1 260px; min-width: 0;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.14); background: #131317; color: inherit;
+      font: inherit;
+    }
+    button {
+      padding: 10px 18px; border: 0; border-radius: 10px;
+      background: #E8A33D; color: #0A0A0B; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #F4C583; }
+    .meta { color: rgba(244,241,234,.45); font-size: 12.5px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+    th { color: rgba(244,241,234,.5); font-weight: 500; position: sticky; top: 0; background: #0A0A0B; }
+    td.ip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+    .wrap { overflow-x: auto; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; }
+    .err { color: #ff8a8a; margin-bottom: 12px; }
+    .empty { color: rgba(244,241,234,.45); padding: 16px; }
+  </style>
+</head>
+<body>
+  <h1>MP · Visitor log</h1>
+
+  <form id="f">
+    <input id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+    <button type="submit">Load</button>
+  </form>
+
+  <div id="status" class="meta"></div>
+  <div id="err" class="err" hidden></div>
+  <div id="out"></div>
+
+  <script>
+    var f = document.getElementById('f');
+    var keyEl = document.getElementById('key');
+    var out = document.getElementById('out');
+    var statusEl = document.getElementById('status');
+    var errEl = document.getElementById('err');
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function render(visits) {
+      if (!visits.length) {
+        out.innerHTML = '<div class="wrap"><div class="empty">Abhi koi visit nahi.</div></div>';
+        return;
+      }
+      var rows = visits.map(function (v) {
+        var loc = [v.city, v.region, v.country].filter(Boolean).join(', ') || '—';
+        return '<tr>' +
+          '<td class="ip">' + esc(v.ip) + '</td>' +
+          '<td>' + esc(loc) + '</td>' +
+          '<td>' + esc(v.path || '/') + '</td>' +
+          '<td>' + esc(v.ref || '—') + '</td>' +
+          '<td>' + esc(v.ts ? new Date(v.ts).toLocaleString() : '—') + '</td>' +
+        '</tr>';
+      }).join('');
+
+      out.innerHTML = '<div class="wrap"><table><thead><tr>' +
+        '<th>IP</th><th>Location</th><th>Page</th><th>Referrer</th><th>Time</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var key = keyEl.value.trim();
+      if (!key) return;
+
+      errEl.hidden = true;
+      statusEl.textContent = 'Loading…';
+
+      try { sessionStorage.setItem('mp_admin_key', key); } catch (err) {}
+
+      fetch('/api/visitors?limit=200', { headers: { 'x-admin-key': key } })
+        .then(function (r) {
+          if (r.status === 401) throw new Error('Galat admin key.');
+          if (!r.ok) throw new Error('Error ' + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          statusEl.textContent = d.count + ' visits';
+          render(d.visits || []);
+        })
+        .catch(function (err) {
+          statusEl.textContent = '';
+          errEl.hidden = false;
+          errEl.textContent = err.message || 'Load nahi hua.';
+        });
+    });
+
+    try {
+      var saved = sessionStorage.getItem('mp_admin_key');
+      if (saved) { keyEl.value = saved; f.dispatchEvent(new Event('submit')); }
+    } catch (e) {}
+  </script>
+</body>
+</html>

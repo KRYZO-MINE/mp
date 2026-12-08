@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="MP — Your gateway to premium entertainment">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0A0B"/>
+      <stop offset="1" stop-color="#18181D"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4C583"/>
+      <stop offset="1" stop-color="#E8A33D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.75">
+      <stop offset="0" stop-color="#E8A33D" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#E8A33D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
+
+  <!-- logo mark -->
+  <rect x="96" y="188" width="104" height="104" rx="26" fill="url(#gold)"/>
+  <path d="M137.5 216v48l38-24-38-24z" fill="#0A0A0B"/>
+
+  <!-- wordmark -->
+  <text x="232" y="268" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="96" font-weight="700" letter-spacing="-4" fill="#F4F1EA">MP</text>
+
+  <!-- headline -->
+  <text x="96" y="392" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="46" font-weight="600" letter-spacing="-1.2" fill="#F4F1EA">Your gateway to premium entertainment</text>
+
+  <!-- subline -->
+  <text x="96" y="446" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="24" font-weight="400" fill="#F4F1EA" fill-opacity="0.55">Instant access · Bank-grade security · Available 24/7</text>
+
+  <!-- accent rule -->
+  <rect x="96" y="500" width="72" height="6" rx="3" fill="url(#gold)"/>
+</svg>
